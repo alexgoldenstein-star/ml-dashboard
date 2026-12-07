@@ -179,6 +179,7 @@ html,body{height:100%;overflow:hidden;font-family:Arial,sans-serif;font-size:15p
 <div class="ni" data-p="mayorista"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h5"/><circle cx="12" cy="11" r="3"/><path d="M12 10v2l1 1"/></svg>Mayorista</div>
     <div class="ni" data-p="galpon"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="6" width="14" height="9" rx="1"/><path d="M1 6l7-5 7 5"/><path d="M6 15v-5h4v5"/></svg>El Galpón</div>
     <div class="ni" data-p="repricing"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10l3-7 3 5 2-3 3 5"/><circle cx="13" cy="4" r="1.5" fill="currentColor" stroke="none"/></svg>Repricing</div>
+    <div class="ni" data-p="publicar"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>Publicar</div>
     <div class="ni" data-p="alertas" id="navAlertas" style="display:none"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l7 13H1L8 1z"/><path d="M8 6v4M8 11v1"/></svg><span style="color:var(--red)">A completar</span><span class="nbadge" id="alertaBadge">0</span></div>
     <div class="ns">Herramientas</div>
     <a href="https://alexgoldenstein-star.github.io/ml-dashboard/listas/" target="_blank" class="ni" style="text-decoration:none;color:inherit"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="12" rx="1.5"/><path d="M1 6h14M5 2v4M11 2v4M4 10h3M4 12.5h5"/></svg>Listas Proveedores <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.4;margin-left:2px"><path d="M6 3h7v7M13 3L4 12"/></svg></a>
@@ -2746,6 +2747,141 @@ html,body{height:100%;overflow:hidden;font-family:Arial,sans-serif;font-size:15p
     </div>
 
   </div>
+
+    <!-- PAGE: PUBLICAR -->
+    <div class="page" id="page-publicar">
+      <div style="max-width:860px;margin:0 auto;padding-bottom:40px">
+        <div class="ch" style="margin-bottom:16px"><span class="ct">📦 Publicar desde Catálogo / Listing ML</span></div>
+
+        <!-- PASO 1: LINK -->
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Paso 1 — Link de publicación origen</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="pub_link" type="text" placeholder="https://www.mercadolibre.com.ar/..." style="flex:1;padding:8px 10px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit" oninput="pubResetPreview()">
+            <button class="btn-g" onclick="pubFetchListing()" style="white-space:nowrap;font-size:11px">🔍 Cargar listing</button>
+          </div>
+          <div id="pub_fetch_status" style="font-size:10px;color:var(--t3);margin-top:6px"></div>
+        </div>
+
+        <!-- PREVIEW del listing -->
+        <div id="pub_preview" style="display:none">
+          <div class="card" style="margin-bottom:12px;padding:12px 14px">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <img id="pub_thumb" src="" style="width:64px;height:64px;object-fit:cover;border-radius:6px;flex-shrink:0;background:var(--s3)" onerror="this.style.display='none'">
+              <div style="flex:1;min-width:0">
+                <div id="pub_titulo" style="font-size:12px;font-weight:600;color:var(--t1);line-height:1.4;margin-bottom:4px"></div>
+                <div id="pub_meta" style="font-size:10px;color:var(--t3);line-height:1.6"></div>
+                <div id="pub_tipo_badge" style="margin-top:6px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2: CONFIGURACIÓN -->
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Paso 2 — Configurar publicación</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+
+              <!-- SKU -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">SKU</div>
+                <input id="pub_sku" type="text" placeholder="ej: VASO-320-X24" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit">
+              </div>
+
+              <!-- Precio de lista -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">Precio de lista ($)</div>
+                <input id="pub_precio" type="number" placeholder="ej: 28500" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit" oninput="pubActualizarCalc()">
+              </div>
+
+              <!-- Stock -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">Stock disponible</div>
+                <input id="pub_stock" type="number" value="1" min="1" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit">
+              </div>
+
+              <!-- Tipo de publicación -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">Tipo de publicación</div>
+                <select id="pub_listing_type" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit">
+                  <option value="gold_special">Clásica (gold_special)</option>
+                  <option value="gold_pro">Premium (gold_pro)</option>
+                  <option value="free">Gratuita (free)</option>
+                </select>
+              </div>
+
+              <!-- Garantía valor -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">Garantía</div>
+                <div style="display:flex;gap:6px">
+                  <input id="pub_garantia_val" type="number" value="12" min="1" style="flex:1;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit">
+                  <select id="pub_garantia_unit" style="flex:1;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit">
+                    <option value="months">Meses</option>
+                    <option value="years">Años</option>
+                    <option value="days">Días</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Envío -->
+              <div>
+                <div style="font-size:10px;color:var(--t3);margin-bottom:4px">Envío</div>
+                <select id="pub_envio_mode" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit" onchange="pubToggleEnvio()">
+                  <option value="me2">Mercado Envíos Estándar</option>
+                  <option value="flex">Mercado Envíos Flex</option>
+                  <option value="me2_flex">ME Estándar + Flex</option>
+                  <option value="custom">Sin envío / Retiro</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Opciones de publicación -->
+            <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+              <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);cursor:pointer">
+                <input type="checkbox" id="pub_check_catalogo" checked style="accent-color:var(--acc)">
+                Publicar también en Catálogo
+              </label>
+              <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);cursor:pointer">
+                <input type="checkbox" id="pub_check_tradicional" checked style="accent-color:var(--acc)">
+                Publicar Tradicional
+              </label>
+              <div id="pub_catalogo_badge" style="font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(232,255,71,.12);color:var(--acc);display:none">✓ Item tiene catálogo</div>
+              <div id="pub_no_catalogo_badge" style="font-size:10px;padding:2px 7px;border-radius:10px;background:var(--s3);color:var(--t3);display:none">Sin catálogo disponible</div>
+            </div>
+
+          </div>
+
+          <!-- PASO 3: CUENTAS -->
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Paso 3 — Cuentas destino</div>
+            <div id="pub_cuentas" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+
+          <!-- RESUMEN / CÁLCULO -->
+          <div class="card" style="margin-bottom:12px;background:var(--s3)" id="pub_calc_box">
+            <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Estimación de ganancia al precio ingresado</div>
+            <div id="pub_calc_result" style="font-size:12px;color:var(--t2)">Ingresá precio y SKU para ver estimación</div>
+          </div>
+
+          <!-- BOTÓN PUBLICAR -->
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button class="btn" onclick="pubResetPreview()" style="font-size:11px">✖ Limpiar</button>
+            <button class="btn-g" onclick="pubPublicar()" id="pub_btn_publish" style="font-size:12px;font-weight:700;padding:9px 20px">🚀 Publicar ahora</button>
+          </div>
+
+        </div>
+
+        <!-- LOG DE RESULTADOS -->
+        <div id="pub_log" style="display:none">
+          <div class="ch" style="margin-top:16px;margin-bottom:8px"><span class="ct">Resultados</span></div>
+          <div id="pub_log_items"></div>
+        </div>
+
+      </div>
+    </div>
+    <!-- /PAGE PUBLICAR -->
+
 </main>
 </div>
 
@@ -3205,8 +3341,8 @@ function setupNav(){
     el.addEventListener("click",()=>{goPage(el.dataset.p);closeMob();});
   });
 }
-const TITLES={overview:"Overview",ventas:"Ventas",rent:"Rentabilidad",envios:"Análisis de Envíos",productos:"Productos & Costos",zonas:"Zonas Flex",mercado:"Est. Mercado",ctrl_prod:"Control de Productos",alertas:"A completar",cuentas:"Cuentas ML",gettoken:"Get Token",config:"Configuración",portafolio:"Portafolio de Productos",galpon:"El Galpón",repricing:"Repricing & Promociones"};
-const NO_FILTER=["config","gettoken","alertas","cuentas","galpon"];
+const TITLES={overview:"Overview",ventas:"Ventas",rent:"Rentabilidad",envios:"Análisis de Envíos",productos:"Productos & Costos",zonas:"Zonas Flex",mercado:"Est. Mercado",ctrl_prod:"Control de Productos",alertas:"A completar",cuentas:"Cuentas ML",gettoken:"Get Token",config:"Configuración",portafolio:"Portafolio de Productos",galpon:"El Galpón",repricing:"Repricing & Promociones",publicar:"Publicar en ML"};
+const NO_FILTER=["config","gettoken","alertas","cuentas","galpon","publicar"];
 
 window.goPage=p=>{
   S.page=p;
@@ -3219,7 +3355,7 @@ window.goPage=p=>{
   renderPage(p);
 };
 function renderPage(p){
-  const map={overview:renderOverview,ventas:renderVentas,rent:renderRent,envios:renderEnvios,productos:renderProds,zonas:renderZonas,mercado:renderMercado,plataforma:renderPlataforma,ctrl_prod:renderCtrlProd,alertas:renderAlertasPage,cuentas:renderCuentas,config:loadCfgUI,calc:renderCalc,container:renderContainer,importacion:renderImportacion,oportunidades:renderOportunidades,stock:renderStock,mayorista:renderMayorista,adsagente:renderAdsAgente,portafolio:renderPortafolio,inteligencia:renderInteligencia,historial:renderHistorial,rubros:renderRubros,catalogo:renderCatalogo,fulljaus:renderFulljaus,control:renderControl,galpon:renderGalpon,repricing:renderRepricing};
+  const map={overview:renderOverview,ventas:renderVentas,rent:renderRent,envios:renderEnvios,productos:renderProds,zonas:renderZonas,mercado:renderMercado,plataforma:renderPlataforma,ctrl_prod:renderCtrlProd,alertas:renderAlertasPage,cuentas:renderCuentas,config:loadCfgUI,calc:renderCalc,container:renderContainer,importacion:renderImportacion,oportunidades:renderOportunidades,stock:renderStock,mayorista:renderMayorista,adsagente:renderAdsAgente,portafolio:renderPortafolio,inteligencia:renderInteligencia,historial:renderHistorial,rubros:renderRubros,catalogo:renderCatalogo,fulljaus:renderFulljaus,control:renderControl,galpon:renderGalpon,repricing:renderRepricing,publicar:renderPublicar};
   if(map[p])map[p]();
 }
 function renderAll(){renderPage(S.page);}
@@ -4062,8 +4198,8 @@ function applyProductCosts(orders){
       : comisionCache;
     const comisionOk = comisionCorregida >= o.venta * 0.05;
     const comisionFinal = comisionOk ? comisionCorregida : Math.round(o.venta * 0.14);
-    // IIBB CORRECTO: sobre precio SIN IVA
-    const iibbFinal = Math.round(ventaSinIva * iibbPct);
+    // IIBB: sobre precio BRUTO (con IVA incluido) — así calcula AFIP/IIBB en Argentina
+    const iibbFinal = Math.round(o.venta * iibbPct);
     // Retenciones ML: siempre 1.2% fijo (Créd/Déb 0.6% + SIRTAC 0.6%)
     // NO usar S.cfg.ret ni el caché — este valor es fijo por ley y no configurable
     const retML = Math.round(o.venta * 0.012);
@@ -5102,10 +5238,10 @@ window.verDetalle=(id,acctId)=>{
   const mb={Flex:"rgba(71,232,127,.1)",Full:"rgba(77,163,255,.1)",Correo:"rgba(255,138,77,.1)"};
   const m=o.modal||"Correo";
   const cfg=S.cfg;
-  const cordCost=o.cordon===1?cfg.c1:o.cordon===2?cfg.c2:cfg.c3;
-      const costoCordonFlex = cordCost||cfg.c3;
-    const ingresoEnvioFlex = o.ingresoEnvio||0;
-    const gananciaEnvioFlex = ingresoEnvioFlex - costoCordonFlex;
+  // Usar valores YA procesados por applyProductCosts (recalculados correctamente)
+  const costoCordonFlex = o.costoCordon || (o.cordon===1?cfg.c1:o.cordon===2?cfg.c2:cfg.c3) || cfg.c3;
+  const ingresoEnvioFlex = o.ingresoEnvio||0;
+  const gananciaEnvioFlex = ingresoEnvioFlex - costoCordonFlex;
     const envDesc=m==='Full'
       ? (o.costoEnvio>0 ? `Full — ML te cobra $${(o.costoEnvio).toLocaleString('es-AR')} logística` : 'Full — ML absorbe el costo')
       : m==='Flex'
@@ -6672,6 +6808,332 @@ function cancRenderData(ords, el, fromML, motivoMap){
   el.innerHTML=h;
 }
 
+
+// ── PUBLICAR ──────────────────────────────────────────────────
+// Publicar listings desde catálogo o tradicional en ML
+// ──────────────────────────────────────────────────────────────
+
+const PUB = {
+  listingData: null,   // datos crudos del listing origen
+  itemId: null,        // ML item ID extraído del link
+  isCatalogo: false,   // si el item tiene catálogo
+  catalogoId: null,    // catalog_product_id si aplica
+};
+
+function renderPublicar() {
+  // Inicializar cuentas destino
+  pubRenderCuentas();
+}
+
+function pubRenderCuentas() {
+  const cont = document.getElementById('pub_cuentas');
+  if (!cont) return;
+  if (!S.accounts || !S.accounts.length) {
+    cont.innerHTML = '<div style="font-size:11px;color:var(--t3)">No hay cuentas cargadas. Ir a Cuentas ML para conectarlas.</div>';
+    return;
+  }
+  cont.innerHTML = S.accounts.map(a => `
+    <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);cursor:pointer;padding:5px 9px;border:1px solid var(--b2);border-radius:6px;background:var(--s2)">
+      <input type="checkbox" class="pub_cuenta_check" data-uid="${a.uid}" data-id="${a.id}" style="accent-color:var(--acc)" checked>
+      ${a.id}
+    </label>`).join('');
+}
+
+function pubResetPreview() {
+  PUB.listingData = null;
+  PUB.itemId = null;
+  PUB.isCatalogo = false;
+  PUB.catalogoId = null;
+  document.getElementById('pub_link').value = '';
+  document.getElementById('pub_preview').style.display = 'none';
+  document.getElementById('pub_fetch_status').textContent = '';
+  document.getElementById('pub_log').style.display = 'none';
+  document.getElementById('pub_log_items').innerHTML = '';
+}
+
+function pubExtractItemId(url) {
+  // Extrae el item ID de un link ML (ej: MLA1234567890)
+  const m = url.match(/MLA[\d]+/i) || url.match(/\/p\/(MLA[\d]+)/i);
+  if (m) return m[0].toUpperCase();
+  // Intentar por número al final de la URL
+  const m2 = url.match(/\/(\d{10,})/);
+  if (m2) return 'MLA' + m2[1];
+  return null;
+}
+
+async function pubFetchListing() {
+  const link = (document.getElementById('pub_link').value || '').trim();
+  if (!link) { alert('Pegá un link de ML primero'); return; }
+
+  const itemId = pubExtractItemId(link);
+  if (!itemId) {
+    document.getElementById('pub_fetch_status').textContent = '⚠ No se pudo extraer el Item ID del link. Verificá que sea un link válido de ML.';
+    return;
+  }
+
+  const statusEl = document.getElementById('pub_fetch_status');
+  statusEl.textContent = '⏳ Cargando listing...';
+
+  try {
+    // Buscar una cuenta conectada para hacer el llamado
+    const cuenta = S.accounts && S.accounts.find(a => a.access_token);
+    if (!cuenta) throw new Error('No hay cuentas conectadas con token');
+
+    const url = `${PROXY}/items/${itemId}?access_token=${cuenta.access_token}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Error ${res.status} al cargar el listing`);
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.message || data.error);
+
+    PUB.listingData = data;
+    PUB.itemId = itemId;
+    PUB.isCatalogo = !!(data.catalog_product_id);
+    PUB.catalogoId = data.catalog_product_id || null;
+
+    pubMostrarPreview(data);
+    statusEl.textContent = '✓ Listing cargado';
+
+  } catch(e) {
+    statusEl.textContent = '⚠ Error: ' + e.message;
+  }
+}
+
+function pubMostrarPreview(d) {
+  document.getElementById('pub_thumb').src = d.thumbnail || (d.pictures && d.pictures[0]?.url) || '';
+  document.getElementById('pub_titulo').textContent = d.title || '';
+
+  const cat = d.category_id || '';
+  const precio = d.price ? '$' + d.price.toLocaleString('es-AR') : '';
+  const conStock = d.available_quantity != null ? `Stock: ${d.available_quantity}` : '';
+  document.getElementById('pub_meta').innerHTML = `${cat} · ${precio} · ${conStock} · Estado: ${d.status || ''}`;
+
+  // Badge catálogo
+  document.getElementById('pub_catalogo_badge').style.display = PUB.isCatalogo ? 'inline-block' : 'none';
+  document.getElementById('pub_no_catalogo_badge').style.display = PUB.isCatalogo ? 'none' : 'inline-block';
+
+  // Checkboxes según tipo
+  const chkCatalogo = document.getElementById('pub_check_catalogo');
+  const chkTradicional = document.getElementById('pub_check_tradicional');
+  if (PUB.isCatalogo) {
+    chkCatalogo.disabled = false;
+    chkCatalogo.checked = true;
+    chkTradicional.checked = true;
+  } else {
+    chkCatalogo.disabled = true;
+    chkCatalogo.checked = false;
+    chkTradicional.checked = true;
+  }
+
+  // Prellenar garantía si tiene
+  const garantia = d.attributes && d.attributes.find(a => a.id === 'WARRANTY_TIME');
+  if (garantia) {
+    const valNum = garantia.value_name && garantia.value_name.match(/\d+/);
+    if (valNum) document.getElementById('pub_garantia_val').value = valNum[0];
+    const valUnit = garantia.value_name && garantia.value_name.toLowerCase();
+    if (valUnit && valUnit.includes('año')) document.getElementById('pub_garantia_unit').value = 'years';
+    else if (valUnit && valUnit.includes('mes')) document.getElementById('pub_garantia_unit').value = 'months';
+    else if (valUnit && valUnit.includes('día')) document.getElementById('pub_garantia_unit').value = 'days';
+  }
+
+  document.getElementById('pub_preview').style.display = 'block';
+  pubRenderCuentas();
+}
+
+function pubToggleEnvio() {
+  // No necesita lógica adicional por ahora — el select alcanza
+}
+
+function pubActualizarCalc() {
+  const precioInput = parseFloat(document.getElementById('pub_precio').value) || 0;
+  const el = document.getElementById('pub_calc_result');
+  if (!precioInput) { el.textContent = 'Ingresá precio para ver estimación'; return; }
+
+  // Estimación simple con datos del S.cfg si existen
+  const cfg = S.cfg || {};
+  const comPct = (cfg.comision || 14) / 100;
+  const iibbPct = (cfg.iibb || 4) / 100;
+  const ivaPct = (cfg.iva || 2.5) / 100;
+  const pubPct = (cfg.pub || 5) / 100;
+
+  const comision = Math.round(precioInput * comPct);
+  const iibb = Math.round(precioInput * iibbPct);
+  const ivaVta = Math.round(precioInput * ivaPct);
+  const pubCosto = Math.round(precioInput * pubPct);
+  const totalCostos = comision + iibb + ivaVta + pubCosto;
+  const ingresoNeto = precioInput - totalCostos;
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;font-size:10px">
+      <div style="color:var(--t3)">Comisión ${cfg.comision||14}%<br><span style="color:var(--red);font-weight:600">-$${comision.toLocaleString('es-AR')}</span></div>
+      <div style="color:var(--t3)">IIBB ${cfg.iibb||4}%<br><span style="color:var(--red);font-weight:600">-$${iibb.toLocaleString('es-AR')}</span></div>
+      <div style="color:var(--t3)">IVA vta ${cfg.iva||2.5}%<br><span style="color:var(--red);font-weight:600">-$${ivaVta.toLocaleString('es-AR')}</span></div>
+      <div style="color:var(--t3)">Publicidad ${cfg.pub||5}%<br><span style="color:var(--red);font-weight:600">-$${pubCosto.toLocaleString('es-AR')}</span></div>
+    </div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--b2);display:flex;gap:16px">
+      <div style="font-size:11px;color:var(--t3)">Ingreso neto estimado: <span style="color:${ingresoNeto>0?'var(--grn)':'var(--red)'};font-weight:700">$${ingresoNeto.toLocaleString('es-AR')}</span></div>
+      <div style="font-size:10px;color:var(--t3)">(sin costo de mercadería ni envío)</div>
+    </div>`;
+}
+
+function pubBuildBody(tipoPublicacion, esCatalogo) {
+  const d = PUB.listingData;
+  const precio = parseFloat(document.getElementById('pub_precio').value);
+  const stock = parseInt(document.getElementById('pub_stock').value) || 1;
+  const listingType = document.getElementById('pub_listing_type').value;
+  const garantiaVal = document.getElementById('pub_garantia_val').value;
+  const garantiaUnit = document.getElementById('pub_garantia_unit').value;
+  const sku = document.getElementById('pub_sku').value.trim();
+  const envioMode = document.getElementById('pub_envio_mode').value;
+
+  if (!precio || precio <= 0) throw new Error('Ingresá un precio de lista válido');
+  if (!sku) throw new Error('Ingresá el SKU del producto');
+
+  // Shipping config
+  let shipping = { mode: 'me2', local_pick_up: false };
+  if (envioMode === 'flex') {
+    shipping = { mode: 'me2', local_pick_up: false, tags: ['self_service_in'] };
+  } else if (envioMode === 'me2_flex') {
+    shipping = { mode: 'me2', local_pick_up: false };
+  } else if (envioMode === 'custom') {
+    shipping = { mode: 'custom', local_pick_up: true };
+  }
+
+  // Atributos: copiar del original + garantía + SKU
+  let attrs = (d.attributes || []).filter(a =>
+    !['WARRANTY_TIME','WARRANTY_TYPE','SELLER_SKU'].includes(a.id)
+  );
+  if (garantiaVal) {
+    attrs.push({
+      id: 'WARRANTY_TYPE',
+      value_name: 'Garantía de fábrica'
+    });
+    attrs.push({
+      id: 'WARRANTY_TIME',
+      value_name: `${garantiaVal} ${garantiaUnit === 'years' ? 'año' : garantiaUnit === 'months' ? 'mes' : 'día'}${parseInt(garantiaVal)>1?'s':''}`
+    });
+  }
+  if (sku) {
+    attrs.push({ id: 'SELLER_SKU', value_name: sku });
+  }
+
+  const body = {
+    title: d.title,
+    category_id: d.category_id,
+    price: precio,
+    currency_id: 'ARS',
+    available_quantity: stock,
+    listing_type_id: listingType,
+    condition: d.condition || 'new',
+    description: d.description ? { plain_text: d.description.plain_text || '' } : undefined,
+    pictures: (d.pictures || []).map(p => ({ source: p.url })),
+    attributes: attrs,
+    shipping,
+    sale_terms: []
+  };
+
+  // Si es catálogo
+  if (esCatalogo && PUB.catalogoId) {
+    body.catalog_product_id = PUB.catalogoId;
+    body.catalog_listing = true;
+  }
+
+  // Variantes si las tiene
+  if (d.variations && d.variations.length) {
+    body.variations = d.variations.map(v => ({
+      attribute_combinations: v.attribute_combinations,
+      price: precio,
+      available_quantity: Math.max(1, Math.floor(stock / d.variations.length)),
+      picture_ids: v.picture_ids || []
+    }));
+  }
+
+  return body;
+}
+
+async function pubPublicarEnCuenta(cuenta, body) {
+  const url = `${PROXY}/items?access_token=${cuenta.access_token}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.message || data.error || `Error ${res.status}`);
+  return data;
+}
+
+async function pubPublicar() {
+  if (!PUB.listingData) { alert('Primero cargá un listing'); return; }
+
+  const btn = document.getElementById('pub_btn_publish');
+  btn.disabled = true;
+  btn.textContent = '⏳ Publicando...';
+
+  const logEl = document.getElementById('pub_log');
+  const logItems = document.getElementById('pub_log_items');
+  logEl.style.display = 'block';
+  logItems.innerHTML = '';
+
+  const cuentasChecked = [...document.querySelectorAll('.pub_cuenta_check:checked')].map(el => ({
+    uid: el.dataset.uid,
+    id: el.dataset.id,
+    access_token: S.accounts.find(a => a.uid === el.dataset.uid)?.access_token
+  })).filter(c => c.access_token);
+
+  if (!cuentasChecked.length) {
+    alert('Seleccioná al menos una cuenta destino');
+    btn.disabled = false;
+    btn.textContent = '🚀 Publicar ahora';
+    return;
+  }
+
+  const publicarCatalogo = document.getElementById('pub_check_catalogo').checked && PUB.isCatalogo;
+  const publicarTradicional = document.getElementById('pub_check_tradicional').checked;
+
+  for (const cuenta of cuentasChecked) {
+    // Publicar como catálogo
+    if (publicarCatalogo) {
+      try {
+        const body = pubBuildBody('catalogo', true);
+        const result = await pubPublicarEnCuenta(cuenta, body);
+        const mlLink = `https://www.mercadolibre.com.ar/p/${result.id}`;
+        logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--grn)">
+          <div style="font-size:11px;font-weight:600;color:var(--grn)">✓ Catálogo publicado en ${cuenta.id}</div>
+          <div style="font-size:10px;color:var(--t3);margin-top:3px">Item ID: ${result.id}</div>
+          <a href="${mlLink}" target="_blank" style="font-size:10px;color:var(--acc)">Ver en ML →</a>
+        </div>`;
+      } catch(e) {
+        logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--red)">
+          <div style="font-size:11px;font-weight:600;color:var(--red)">⚠ Error Catálogo en ${cuenta.id}</div>
+          <div style="font-size:10px;color:var(--t3);margin-top:3px">${e.message}</div>
+        </div>`;
+      }
+    }
+
+    // Publicar como tradicional
+    if (publicarTradicional) {
+      try {
+        const body = pubBuildBody('tradicional', false);
+        const result = await pubPublicarEnCuenta(cuenta, body);
+        const mlLink = `https://articulo.mercadolibre.com.ar/${result.id.replace('MLA','MLA-')}`;
+        logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--grn)">
+          <div style="font-size:11px;font-weight:600;color:var(--grn)">✓ Tradicional publicado en ${cuenta.id}</div>
+          <div style="font-size:10px;color:var(--t3);margin-top:3px">Item ID: ${result.id}</div>
+          <a href="${mlLink}" target="_blank" style="font-size:10px;color:var(--acc)">Ver en ML →</a>
+        </div>`;
+      } catch(e) {
+        logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--red)">
+          <div style="font-size:11px;font-weight:600;color:var(--red)">⚠ Error Tradicional en ${cuenta.id}</div>
+          <div style="font-size:10px;color:var(--t3);margin-top:3px">${e.message}</div>
+        </div>`;
+      }
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🚀 Publicar ahora';
+}
 
 // ── EL GALPÓN ─────────────────────────────────────────────────
 // Firebase project: el-galpon-b3cac
