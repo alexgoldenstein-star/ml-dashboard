@@ -2866,7 +2866,7 @@ html,body{height:100%;overflow:hidden;font-family:Arial,sans-serif;font-size:15p
 
           <!-- BOTÓN PUBLICAR -->
           <div style="display:flex;justify-content:flex-end;gap:8px">
-            <button class="btn" onclick="pubResetPreview()" style="font-size:11px">✖ Limpiar</button>
+            <button class="btn" onclick="pubLimpiarTodo()" style="font-size:11px">✖ Limpiar</button>
             <button class="btn-g" onclick="pubPublicar()" id="pub_btn_publish" style="font-size:12px;font-weight:700;padding:9px 20px">🚀 Publicar ahora</button>
           </div>
 
@@ -6827,6 +6827,7 @@ function renderPublicar() {
 
 // Exponer funciones al scope global para los onclick inline del HTML estático
 window.pubResetPreview = ()=>pubResetPreview();
+window.pubLimpiarTodo = ()=>pubLimpiarTodo();
 window.pubFetchListing = ()=>pubFetchListing();
 window.pubToggleEnvio = ()=>pubToggleEnvio();
 window.pubActualizarCalc = ()=>pubActualizarCalc();
@@ -6847,15 +6848,19 @@ function pubRenderCuentas() {
 }
 
 function pubResetPreview() {
+  // Solo resetea el preview/resultado, NO toca el input del link
   PUB.listingData = null;
   PUB.itemId = null;
   PUB.isCatalogo = false;
   PUB.catalogoId = null;
-  document.getElementById('pub_link').value = '';
   document.getElementById('pub_preview').style.display = 'none';
   document.getElementById('pub_fetch_status').textContent = '';
   document.getElementById('pub_log').style.display = 'none';
   document.getElementById('pub_log_items').innerHTML = '';
+}
+function pubLimpiarTodo() {
+  pubResetPreview();
+  document.getElementById('pub_link').value = '';
 }
 
 function pubExtractItemId(url) {
