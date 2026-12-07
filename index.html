@@ -6825,6 +6825,13 @@ function renderPublicar() {
   pubRenderCuentas();
 }
 
+// Exponer funciones al scope global para los onclick inline del HTML estático
+window.pubResetPreview = ()=>pubResetPreview();
+window.pubFetchListing = ()=>pubFetchListing();
+window.pubToggleEnvio = ()=>pubToggleEnvio();
+window.pubActualizarCalc = ()=>pubActualizarCalc();
+window.pubPublicar = ()=>pubPublicar();
+
 function pubRenderCuentas() {
   const cont = document.getElementById('pub_cuentas');
   if (!cont) return;
