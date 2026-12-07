@@ -6888,11 +6888,11 @@ async function pubFetchListing() {
 
   try {
     // Buscar una cuenta conectada para hacer el llamado
-    const cuenta = S.accounts && S.accounts.find(a => a.access_token);
+    const cuenta = S.accounts && S.accounts.find(a => a.token);
     if (!cuenta) throw new Error('No hay cuentas conectadas con token');
 
-    const url = `${PROXY}/items/${itemId}?access_token=${cuenta.access_token}`;
-    const res = await fetch(url);
+    const url = `${PROXY}/items/${itemId}`;
+    const res = await fetch(url, { headers: { 'x-ml-token': cuenta.token } });
     if (!res.ok) throw new Error(`Error ${res.status} al cargar el listing`);
     const data = await res.json();
 
@@ -7064,10 +7064,10 @@ function pubBuildBody(tipoPublicacion, esCatalogo) {
 }
 
 async function pubPublicarEnCuenta(cuenta, body) {
-  const url = `${PROXY}/items?access_token=${cuenta.access_token}`;
+  const url = `${PROXY}/items`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-ml-token': cuenta.token },
     body: JSON.stringify(body)
   });
   const data = await res.json();
@@ -7087,11 +7087,10 @@ async function pubPublicar() {
   logEl.style.display = 'block';
   logItems.innerHTML = '';
 
-  const cuentasChecked = [...document.querySelectorAll('.pub_cuenta_check:checked')].map(el => ({
-    uid: el.dataset.uid,
-    id: el.dataset.id,
-    access_token: S.accounts.find(a => a.uid === el.dataset.uid)?.access_token
-  })).filter(c => c.access_token);
+  const cuentasChecked = [...document.querySelectorAll('.pub_cuenta_check:checked')].map(el => {
+    const acc = S.accounts.find(a => a.uid === el.dataset.uid || a.id === el.dataset.id);
+    return { uid: el.dataset.uid, id: el.dataset.id, token: acc?.token };
+  }).filter(c => c.token);
 
   if (!cuentasChecked.length) {
     alert('Seleccioná al menos una cuenta destino');
