@@ -6887,11 +6887,11 @@ async function pubFetchListing() {
   statusEl.textContent = '⏳ Cargando listing...';
 
   try {
-    // Buscar una cuenta conectada para hacer el llamado
-    const cuenta = S.accounts && S.accounts.find(a => a.token);
+    // Usar el mismo endpoint que usa Replicar
+    const cuenta = (S.accounts || []).find(a => a.token);
     if (!cuenta) throw new Error('No hay cuentas conectadas con token');
 
-    const url = `${PROXY}/items/${itemId}`;
+    const url = `${PROXY}/replicar/item/${itemId}`;
     const res = await fetch(url, { headers: { 'x-ml-token': cuenta.token } });
     if (!res.ok) throw new Error(`Error ${res.status} al cargar el listing`);
     const data = await res.json();
@@ -6900,8 +6900,9 @@ async function pubFetchListing() {
 
     PUB.listingData = data;
     PUB.itemId = itemId;
-    PUB.isCatalogo = !!(data.catalog_product_id);
-    PUB.catalogoId = data.catalog_product_id || null;
+    // El proxy de replicar devuelve catalog_product_id en el campo catalog_id o similar
+    PUB.isCatalogo = !!(data.catalog_product_id || data.catalog_id);
+    PUB.catalogoId = data.catalog_product_id || data.catalog_id || null;
 
     pubMostrarPreview(data);
     statusEl.textContent = '✓ Listing cargado';
@@ -6912,13 +6913,15 @@ async function pubFetchListing() {
 }
 
 function pubMostrarPreview(d) {
-  document.getElementById('pub_thumb').src = d.thumbnail || (d.pictures && d.pictures[0]?.url) || '';
-  document.getElementById('pub_titulo').textContent = d.title || '';
+  // /replicar/item/ devuelve: titulo, fotos, categoria, precio, stock, condicion, garantia, envio, atributos
+  const thumb = (d.fotos && d.fotos[0]?.url) || d.thumbnail || '';
+  document.getElementById('pub_thumb').src = thumb;
+  document.getElementById('pub_titulo').textContent = d.titulo || d.title || '';
 
-  const cat = d.category_id || '';
-  const precio = d.price ? '$' + d.price.toLocaleString('es-AR') : '';
-  const conStock = d.available_quantity != null ? `Stock: ${d.available_quantity}` : '';
-  document.getElementById('pub_meta').innerHTML = `${cat} · ${precio} · ${conStock} · Estado: ${d.status || ''}`;
+  const cat = d.categoria || d.category_id || '';
+  const precio = d.precio ? '$' + Number(d.precio).toLocaleString('es-AR') : '';
+  const conStock = d.stock != null ? `Stock: ${d.stock}` : '';
+  document.getElementById('pub_meta').innerHTML = `${cat} · ${precio} · ${conStock} · ${d.condicion || ''}`;
 
   // Badge catálogo
   document.getElementById('pub_catalogo_badge').style.display = PUB.isCatalogo ? 'inline-block' : 'none';
@@ -6937,16 +6940,18 @@ function pubMostrarPreview(d) {
     chkTradicional.checked = true;
   }
 
-  // Prellenar garantía si tiene
-  const garantia = d.attributes && d.attributes.find(a => a.id === 'WARRANTY_TIME');
-  if (garantia) {
-    const valNum = garantia.value_name && garantia.value_name.match(/\d+/);
+  // Prellenar garantía si tiene (campo garantia ya viene procesado como string)
+  if (d.garantia) {
+    const valNum = d.garantia.match(/\d+/);
     if (valNum) document.getElementById('pub_garantia_val').value = valNum[0];
-    const valUnit = garantia.value_name && garantia.value_name.toLowerCase();
-    if (valUnit && valUnit.includes('año')) document.getElementById('pub_garantia_unit').value = 'years';
-    else if (valUnit && valUnit.includes('mes')) document.getElementById('pub_garantia_unit').value = 'months';
-    else if (valUnit && valUnit.includes('día')) document.getElementById('pub_garantia_unit').value = 'days';
+    const valUnit = d.garantia.toLowerCase();
+    if (valUnit.includes('año')) document.getElementById('pub_garantia_unit').value = 'years';
+    else if (valUnit.includes('mes')) document.getElementById('pub_garantia_unit').value = 'months';
+    else document.getElementById('pub_garantia_unit').value = 'days';
   }
+
+  // Prellenar precio sugerido
+  if (d.precio) document.getElementById('pub_precio').value = d.precio;
 
   document.getElementById('pub_preview').style.display = 'block';
   pubRenderCuentas();
@@ -6988,7 +6993,7 @@ function pubActualizarCalc() {
     </div>`;
 }
 
-function pubBuildBody(tipoPublicacion, esCatalogo) {
+function pubBuildPayload(esCatalogo) {
   const d = PUB.listingData;
   const precio = parseFloat(document.getElementById('pub_precio').value);
   const stock = parseInt(document.getElementById('pub_stock').value) || 1;
@@ -6996,82 +7001,58 @@ function pubBuildBody(tipoPublicacion, esCatalogo) {
   const garantiaVal = document.getElementById('pub_garantia_val').value;
   const garantiaUnit = document.getElementById('pub_garantia_unit').value;
   const sku = document.getElementById('pub_sku').value.trim();
-  const envioMode = document.getElementById('pub_envio_mode').value;
 
   if (!precio || precio <= 0) throw new Error('Ingresá un precio de lista válido');
   if (!sku) throw new Error('Ingresá el SKU del producto');
 
-  // Shipping config
-  let shipping = { mode: 'me2', local_pick_up: false };
-  if (envioMode === 'flex') {
-    shipping = { mode: 'me2', local_pick_up: false, tags: ['self_service_in'] };
-  } else if (envioMode === 'me2_flex') {
-    shipping = { mode: 'me2', local_pick_up: false };
-  } else if (envioMode === 'custom') {
-    shipping = { mode: 'custom', local_pick_up: true };
-  }
+  // Garantía como string (igual que hace Replicar)
+  const garantiaStr = garantiaVal
+    ? `${garantiaVal} ${garantiaUnit === 'years' ? 'año' : garantiaUnit === 'months' ? 'mes' : 'día'}${parseInt(garantiaVal)>1?'s':''}`
+    : (d.garantia || '');
 
-  // Atributos: copiar del original + garantía + SKU
-  let attrs = (d.attributes || []).filter(a =>
-    !['WARRANTY_TIME','WARRANTY_TYPE','SELLER_SKU'].includes(a.id)
-  );
-  if (garantiaVal) {
-    attrs.push({
-      id: 'WARRANTY_TYPE',
-      value_name: 'Garantía de fábrica'
-    });
-    attrs.push({
-      id: 'WARRANTY_TIME',
-      value_name: `${garantiaVal} ${garantiaUnit === 'years' ? 'año' : garantiaUnit === 'months' ? 'mes' : 'día'}${parseInt(garantiaVal)>1?'s':''}`
-    });
-  }
-  if (sku) {
-    attrs.push({ id: 'SELLER_SKU', value_name: sku });
-  }
+  // Limpiar atributos (mismo filtro que limpiarAttrs en Replicar)
+  const atributos = (d.atributos || []).filter(a => {
+    if (!a?.id) return false;
+    if (['SELLER_SKU','SELLER_CUSTOM_FIELD'].includes(a.id)) return false;
+    if (/^SYI_/i.test(a.id)) return false;
+    if (!a.value_id && !a.value_name) return false;
+    return true;
+  }).map(a => ({
+    id: a.id,
+    ...(a.value_id ? {value_id: a.value_id} : {}),
+    ...(a.value_name ? {value_name: a.value_name} : {})
+  }));
 
-  const body = {
-    title: d.title,
-    category_id: d.category_id,
-    price: precio,
-    currency_id: 'ARS',
-    available_quantity: stock,
-    listing_type_id: listingType,
-    condition: d.condition || 'new',
-    description: d.description ? { plain_text: d.description.plain_text || '' } : undefined,
-    pictures: (d.pictures || []).map(p => ({ source: p.url })),
-    attributes: attrs,
-    shipping,
-    sale_terms: []
+  const payload = {
+    titulo: d.titulo || d.title,
+    categoria: d.categoria || d.category_id,
+    precio,
+    stock,
+    condicion: d.condicion || 'new',
+    descripcion: d.descripcion || '',
+    family_name: (d.titulo || d.title || '').substring(0, 60),
+    garantia: garantiaStr,
+    fotos: (d.fotos || []).filter(f => (f.url||'').startsWith('http')),
+    atributos,
+    listing_type: listingType,
+    envio: d.envio || null,
+    seller_custom_field: sku,
+    ...(d.variaciones?.length ? {variaciones: d.variaciones} : {}),
+    ...(esCatalogo && PUB.catalogoId ? {catalog_product_id: PUB.catalogoId, catalog_listing: true} : {})
   };
 
-  // Si es catálogo
-  if (esCatalogo && PUB.catalogoId) {
-    body.catalog_product_id = PUB.catalogoId;
-    body.catalog_listing = true;
-  }
-
-  // Variantes si las tiene
-  if (d.variations && d.variations.length) {
-    body.variations = d.variations.map(v => ({
-      attribute_combinations: v.attribute_combinations,
-      price: precio,
-      available_quantity: Math.max(1, Math.floor(stock / d.variations.length)),
-      picture_ids: v.picture_ids || []
-    }));
-  }
-
-  return body;
+  return payload;
 }
 
-async function pubPublicarEnCuenta(cuenta, body) {
-  const url = `${PROXY}/items`;
+async function pubPublicarEnCuenta(cuenta, payload) {
+  const url = `${PROXY}/replicar/publicar`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-ml-token': cuenta.token },
-    body: JSON.stringify(body)
+    body: JSON.stringify(payload)
   });
   const data = await res.json();
-  if (!res.ok || data.error) throw new Error(data.message || data.error || `Error ${res.status}`);
+  if (!res.ok || (!data.ok && !data.id)) throw new Error(data.message || data.error || `Error ${res.status}`);
   return data;
 }
 
@@ -7106,7 +7087,7 @@ async function pubPublicar() {
     // Publicar como catálogo
     if (publicarCatalogo) {
       try {
-        const body = pubBuildBody('catalogo', true);
+        const body = pubBuildPayload(true);
         const result = await pubPublicarEnCuenta(cuenta, body);
         const mlLink = `https://www.mercadolibre.com.ar/p/${result.id}`;
         logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--grn)">
@@ -7125,7 +7106,7 @@ async function pubPublicar() {
     // Publicar como tradicional
     if (publicarTradicional) {
       try {
-        const body = pubBuildBody('tradicional', false);
+        const body = pubBuildPayload(false);
         const result = await pubPublicarEnCuenta(cuenta, body);
         const mlLink = `https://articulo.mercadolibre.com.ar/${result.id.replace('MLA','MLA-')}`;
         logItems.innerHTML += `<div class="card" style="margin-bottom:8px;padding:10px 12px;border-left:3px solid var(--grn)">
