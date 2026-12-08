@@ -6864,12 +6864,15 @@ function pubLimpiarTodo() {
 }
 
 function pubExtractItemId(url) {
-  // Prioridad 1: ID directo en URL de item tradicional (ej: /MLA1234567890-titulo o -MLA1234567890-)
-  const m1 = url.match(/[/-](MLA\d+)[-\s?#]/i) || url.match(/[/-](MLA\d+)$/i);
-  if (m1) return m1[1].toUpperCase();
-  // Prioridad 2: MLA en cualquier parte del URL (catálogo /p/MLA... o directo)
-  const m2 = url.match(/MLA[\d]+/i);
-  if (m2) return m2[0].toUpperCase();
+  // Prioridad 1: wid= (item ID real en páginas de catálogo de ML)
+  const mWid = url.match(/[?&]wid=(MLA\d+)/i);
+  if (mWid) return mWid[1].toUpperCase();
+  // Prioridad 2: ID en path de item tradicional /MLA123-titulo
+  const mPath = url.match(/\/(MLA\d+)[^\/\d]/i);
+  if (mPath) return mPath[1].toUpperCase();
+  // Prioridad 3: cualquier MLA seguido de dígitos (puede ser catálogo /p/MLA...)
+  const mAny = url.match(/MLA(\d+)/i);
+  if (mAny) return ('MLA' + mAny[1]).toUpperCase();
   return null;
 }
 
