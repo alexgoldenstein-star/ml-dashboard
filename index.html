@@ -6864,12 +6864,12 @@ function pubLimpiarTodo() {
 }
 
 function pubExtractItemId(url) {
-  // Extrae el item ID de un link ML (ej: MLA1234567890)
-  const m = url.match(/MLA[\d]+/i) || url.match(/\/p\/(MLA[\d]+)/i);
-  if (m) return m[0].toUpperCase();
-  // Intentar por número al final de la URL
-  const m2 = url.match(/\/(\d{10,})/);
-  if (m2) return 'MLA' + m2[1];
+  // Prioridad 1: ID directo en URL de item tradicional (ej: /MLA1234567890-titulo o -MLA1234567890-)
+  const m1 = url.match(/[/-](MLA\d+)[-\s?#]/i) || url.match(/[/-](MLA\d+)$/i);
+  if (m1) return m1[1].toUpperCase();
+  // Prioridad 2: MLA en cualquier parte del URL (catálogo /p/MLA... o directo)
+  const m2 = url.match(/MLA[\d]+/i);
+  if (m2) return m2[0].toUpperCase();
   return null;
 }
 
@@ -6892,15 +6892,15 @@ async function pubFetchListing() {
     if (!cuenta) throw new Error('No hay cuentas conectadas con token');
 
     const url = `${PROXY}/replicar/item/${itemId}`;
+    console.log('[PUB] fetch', url, 'token:', cuenta.token ? 'ok' : 'MISSING');
     const res = await fetch(url, { headers: { 'x-ml-token': cuenta.token } });
-    if (!res.ok) throw new Error(`Error ${res.status} al cargar el listing`);
     const data = await res.json();
+    console.log('[PUB] respuesta', res.status, JSON.stringify(data).substring(0,300));
 
-    if (data.error) throw new Error(data.message || data.error);
+    if (!res.ok || !data.ok) throw new Error(data.error || data.message || `Error ${res.status} al cargar el listing`);
 
     PUB.listingData = data;
     PUB.itemId = itemId;
-    // El proxy de replicar devuelve catalog_product_id en el campo catalog_id o similar
     PUB.isCatalogo = !!(data.catalog_product_id || data.catalog_id);
     PUB.catalogoId = data.catalog_product_id || data.catalog_id || null;
 
