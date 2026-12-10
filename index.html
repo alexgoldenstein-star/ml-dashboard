@@ -2363,7 +2363,7 @@ html,body{height:100%;overflow:hidden;font-family:Arial,sans-serif;font-size:15p
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:8px">
             <div>
               <label class="lbl">Publicidad %</label>
-              <input class="inp" id="calc_pub" type="number" value="5" oninput="calcUpdate()">
+              <input class="inp" id="calc_pub" type="number" value="0" oninput="calcUpdate()">
             </div>
             <div>
               <label class="lbl">IIBB %</label>
@@ -4198,8 +4198,8 @@ function applyProductCosts(orders){
       : comisionCache;
     const comisionOk = comisionCorregida >= o.venta * 0.05;
     const comisionFinal = comisionOk ? comisionCorregida : Math.round(o.venta * 0.14);
-    // IIBB: sobre precio BRUTO (con IVA incluido) — así calcula AFIP/IIBB en Argentina
-    const iibbFinal = Math.round(o.venta * iibbPct);
+    // IIBB: sobre precio NETO (sin IVA) — modalidad Zentor
+    const iibbFinal = Math.round(ventaSinIva * iibbPct);
     // Retenciones ML: siempre 1.2% fijo (Créd/Déb 0.6% + SIRTAC 0.6%)
     // NO usar S.cfg.ret ni el caché — este valor es fijo por ley y no configurable
     const retML = Math.round(o.venta * 0.012);
